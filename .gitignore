@@ -6,3 +6,4 @@ assets/font.css
 AI/
 .audit/
 .vercel/
+.env*
