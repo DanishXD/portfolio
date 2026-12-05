@@ -154,16 +154,31 @@ JS or no canvas, the photo and boxes stay exactly as they are.
 
 The reference is noth.in. Rea on the live page and its `main.js` found GSAP with
 ScrollTrigger, Lenis smooth scrolling, taxi page transitions, a custom cursor, a
-loader, and marquees. This page keeps the part that fits a single sheet and drops
-the rest.
+loader, and marquees. The motion values follow Jakub Krehel's `better-motion`
+skill (`skills/better-motion` in `jakubkrehel/skills`) and Hallmark's floor. This
+page keeps the part that fits a single sheet and drops the rest.
 
-Taken: eased reveals with stagger, and line masks on the two headline levels.
+Taken, first layer, the page rhythm:
 
 - One easing, `cubic-bezier(0.16, 1, 0.3, 1)`.
-- Reveal: opacity 0 to 1 and a 14 px rise, 600 ms. Mask: 112% translate to 0, 800 ms.
-- Stagger: 60 to 140 ms in the hero, 60 ms per ledger row inside a role.
-- The readout list fades over 220 ms when the active role changes.
-- The email and contact links draw their underline from 1 px to 2 px in 320 ms.
+- Reveal: opacity 0 to 1 and a 14 px rise, 600 ms.
+- Mask: 112% translate to 0, 800 ms, one mask per word in the headline,
+  staggered 50 ms from 60 ms, so all six words move.
+- Section headings use a block mask, and the ledger rows stagger 60 ms.
+- Smooth anchor scrolling with `scroll-behavior: smooth`.
+
+Taken, second layer, the moments and the touch:
+
+- Portrait enters from 16 px and 0.985 scale over 600 ms. Its contact shadow
+  draws from 55% width, delayed 320 ms.
+- Detection boxes enter from 0.96 scale and 0 opacity over 300 ms, 80 ms apart.
+  A box label presses to 0.96 over 150 ms.
+- Scroll parallax, at most 16 px on the portrait and 8 px on the copy, driven by
+  one rAF-throttled passive listener.
+- Each role heading rule draws left to right in 600 ms. A hovered ledger row
+  grows a 2 px accent rule at its left edge in 220 ms.
+- The readout block fades 3 px up over 220 ms when the active role changes.
+- The email widens its tracking by 0.015 em on hover over 320 ms.
 
 Dropped, with the reason: Lenis scroll smoothing (native scroll keeps keyboard
 and trackpad behaviour, and the orbit already consumes the scroll delta), the
@@ -173,11 +188,14 @@ marquee (no content needs them).
 Progressive enhancement: hidden starting states exist only after the inline
 script adds `.js` to the root element. Without JavaScript the page renders
 complete. Without `IntersectionObserver`, or with `prefers-reduced-motion:
-reduce`, every element is shown at once and smooth anchor scrolling is off.
+reduce`, every element is shown at once, the parallax offset is cleared, and
+smooth anchor scrolling is off.
 
 Measured with Playwright at 1440, 820 and 390: no console errors, no horizontal
 overflow, 60 fps average with the orbit running, boxes still clickable, tab order
-unchanged, reduced motion static, no-JS complete.
+unchanged, reduced motion static, no-JS complete. Word delays measured 60, 110,
+160, 210, 260 and 310 ms. Press, rule draw and hover rule read back as
+`scaleX(1)` and `scaleY(1)` after their transitions.
 
 ## Brand notes
 

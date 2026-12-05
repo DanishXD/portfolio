@@ -608,28 +608,29 @@
       transform: none;
     }
 
-    .hero-copy h1 {
-      --reveal-delay: 60ms;
+    h1 .line {
+      display: block;
     }
 
-    .hero-copy h1 .mask + .mask {
-      --reveal-delay: 140ms;
+    h1 .mask {
+      display: inline-block;
+      vertical-align: top;
     }
 
     .lede {
-      --reveal-delay: 220ms;
+      --reveal-delay: 400ms;
     }
 
     .availability {
-      --reveal-delay: 300ms;
+      --reveal-delay: 470ms;
     }
 
     .readout {
-      --reveal-delay: 380ms;
+      --reveal-delay: 540ms;
     }
 
     .portrait {
-      --reveal-delay: 180ms;
+      --reveal-delay: 160ms;
     }
 
     .section-note {
@@ -668,12 +669,144 @@
       background-repeat: no-repeat;
       background-position: 0 100%;
       background-size: 100% 1px;
-      transition: background-size 320ms var(--ease-out), color 140ms ease;
+      transition:
+        background-size 320ms var(--ease-out),
+        letter-spacing 320ms var(--ease-out),
+        color 140ms ease;
     }
 
     .email:hover,
     .links a:hover {
       background-size: 100% 2px;
+    }
+
+    .email:hover {
+      letter-spacing: -0.02em;
+    }
+
+    /* Second motion layer. Values follow better-motion's defaults: ease-out,
+       150 ms for high-frequency feedback, staggered entrances. */
+    .js .portrait.reveal {
+      transform: translate3d(0, 16px, 0) scale(0.985);
+    }
+
+    .js .portrait.reveal.is-in {
+      transform: none;
+    }
+
+    .contact-shadow {
+      transition:
+        opacity 700ms var(--ease-out) 320ms,
+        transform 700ms var(--ease-out) 320ms;
+    }
+
+    .js .contact-shadow {
+      opacity: 0;
+      transform: scaleX(0.55);
+    }
+
+    .js .portrait.is-in .contact-shadow {
+      opacity: 1;
+      transform: none;
+    }
+
+    .det {
+      transition:
+        border-color 140ms ease,
+        opacity 300ms var(--ease-out),
+        transform 300ms var(--ease-out);
+      transition-delay: 0ms, var(--det-delay, 0ms), var(--det-delay, 0ms);
+    }
+
+    .js .det {
+      opacity: 0;
+      transform: scale(0.96);
+    }
+
+    .js .portrait.is-in .det {
+      opacity: 1;
+      transform: none;
+    }
+
+    .photo .det:nth-of-type(1) {
+      --det-delay: 380ms;
+    }
+
+    .photo .det:nth-of-type(2) {
+      --det-delay: 460ms;
+    }
+
+    .photo .det:nth-of-type(3) {
+      --det-delay: 540ms;
+    }
+
+    .photo .det:nth-of-type(4) {
+      --det-delay: 620ms;
+    }
+
+    .photo .det:nth-of-type(5) {
+      --det-delay: 700ms;
+    }
+
+    .box-label {
+      transition: transform 150ms var(--ease-out);
+    }
+
+    .det:active .box-label {
+      transform: scale(0.96);
+    }
+
+    .role h3 {
+      position: relative;
+      border-bottom-color: transparent;
+      transition: border-color 500ms var(--ease-out) 60ms;
+    }
+
+    .role.is-in h3 {
+      border-bottom-color: var(--ink);
+    }
+
+    .role h3::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -1px;
+      height: 1px;
+      background: var(--ink);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 600ms var(--ease-out) 60ms;
+    }
+
+    .role.is-in h3::after {
+      transform: scaleX(1);
+    }
+
+    .role li {
+      position: relative;
+    }
+
+    .role li::before {
+      content: "";
+      position: absolute;
+      left: -12px;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: var(--accent);
+      transform: scaleY(0);
+      transform-origin: top;
+      transition: transform 220ms var(--ease-out);
+    }
+
+    .role li:hover::before {
+      transform: scaleY(1);
+    }
+
+    .js .stage,
+    .js .hero-copy {
+      transform: translate3d(0, var(--py, 0px), 0);
     }
 
     @media (min-width: 800px) {
@@ -790,6 +923,16 @@
         transform: none;
       }
 
+      .js .det {
+        opacity: 1;
+        transform: none;
+      }
+
+      .contact-shadow {
+        opacity: 1;
+        transform: none;
+      }
+
       .js .mask > span {
         transform: none;
       }
@@ -800,7 +943,7 @@
   <script>document.documentElement.classList.add("js");</script>
   <a class="skip" href="#main">skip to content</a>
 
-  <header class="masthead">
+  <header class="masthead reveal">
     <a class="masthead-name" href="#main">danish hafid wibisono</a>
     <p class="masthead-meta">south tangerang, indonesia<br> ai student, ipb university</p>
   </header>
@@ -809,7 +952,7 @@
     <section class="hero" aria-labelledby="hero-title">
       <div class="hero-left">
         <div class="hero-copy">
-          <h1 id="hero-title"><span class="mask"><span>the model is</span></span><span class="mask"><span>the easy part.</span></span></h1>
+          <h1 id="hero-title"><span class="line"><span class="mask"><span>the</span></span> <span class="mask"><span>model</span></span> <span class="mask"><span>is</span></span></span> <span class="line"><span class="mask"><span>the</span></span> <span class="mask"><span>easy</span></span> <span class="mask"><span>part.</span></span></span></h1>
           <p class="lede reveal">I'm Danish. I work across AI engineering, data science, and security. I build the data, backend, and guardrails that make a model hold up outside a notebook.</p>
           <p class="availability reveal">Open to internships and junior roles in AI engineering, machine learning, and cybersecurity.</p>
         </div>
@@ -951,7 +1094,7 @@
     </section>
   </main>
 
-  <footer class="footer">
+  <footer class="footer reveal">
     <p>danish hafid wibisono</p>
     <p>2026</p>
     <p class="footer-note">names and marks belong to their owners; listing here does not imply endorsement.</p>
@@ -991,6 +1134,7 @@
       }
     };
 
+    const readout = document.getElementById("readout");
     const readoutRole = document.getElementById("readout-role");
     const readoutScore = document.getElementById("readout-score");
     const readoutList = document.getElementById("readout-list");
@@ -1012,10 +1156,10 @@
         })
       );
 
-      if (readoutList.animate && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-        readoutList.animate(
+      if (readout.animate && readout.classList.contains("is-in") && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        readout.animate(
           [
-            { opacity: 0.35, transform: "translateY(3px)" },
+            { opacity: 0.45, transform: "translateY(3px)" },
             { opacity: 1, transform: "none" }
           ],
           { duration: 220, easing: "cubic-bezier(0.16, 1, 0.3, 1)" }
@@ -1037,6 +1181,11 @@
     // Reveals run once. Without IntersectionObserver or with reduced motion,
     // everything is shown immediately.
     (() => {
+      // Word-level stagger for the headline, set as data so the markup stays clean.
+      document.querySelectorAll("#hero-title .mask").forEach((mask, i) => {
+        mask.style.setProperty("--reveal-delay", 60 + i * 50 + "ms");
+      });
+
       const targets = Array.from(document.querySelectorAll(".reveal, .mask"));
       const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
 
@@ -1057,6 +1206,38 @@
       );
 
       targets.forEach((el) => observer.observe(el));
+    })();
+
+    // Scroll parallax. Tiny offsets only, off under reduced motion.
+    (() => {
+      const hero = document.querySelector(".hero");
+      const stage = document.querySelector(".stage");
+      const copy = document.querySelector(".hero-copy");
+      if (!hero || !stage || !copy) return;
+
+      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+      let queued = 0;
+
+      function update() {
+        queued = 0;
+        if (reduced.matches) {
+          stage.style.removeProperty("--py");
+          copy.style.removeProperty("--py");
+          return;
+        }
+        const y = Math.min(Math.max(window.scrollY, 0), hero.offsetHeight);
+        const t = y / (hero.offsetHeight || 1);
+        stage.style.setProperty("--py", (-16 * t).toFixed(2) + "px");
+        copy.style.setProperty("--py", (8 * t).toFixed(2) + "px");
+      }
+
+      function queue() {
+        if (!queued) queued = requestAnimationFrame(update);
+      }
+
+      window.addEventListener("scroll", queue, { passive: true });
+      if (reduced.addEventListener) reduced.addEventListener("change", queue);
+      update();
     })();
 
     // Orbit rig
