@@ -30,6 +30,7 @@
       --accent-line: rgba(194, 45, 32, 0.55);
       --measure: 1240px;
       --pad: clamp(20px, 4vw, 56px);
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
     }
 
     *,
@@ -40,6 +41,7 @@
 
     html {
       background: var(--paper);
+      scroll-behavior: smooth;
     }
 
     body {
@@ -569,6 +571,111 @@
       flex-basis: 100%;
     }
 
+    /* Motion. Hidden starting states exist only once the head script adds
+       .js, so the page stays complete with scripting off. */
+    .js .reveal {
+      opacity: 0;
+      transform: translateY(14px);
+      transition:
+        opacity 600ms var(--ease-out),
+        transform 600ms var(--ease-out);
+      transition-delay: var(--reveal-delay, 0ms);
+    }
+
+    .js .reveal.is-in {
+      opacity: 1;
+      transform: none;
+    }
+
+    .mask {
+      display: block;
+      overflow: hidden;
+      padding-bottom: 0.1em;
+      margin-bottom: -0.1em;
+    }
+
+    .mask > span {
+      display: block;
+    }
+
+    .js .mask > span {
+      transform: translateY(112%);
+      transition: transform 800ms var(--ease-out);
+      transition-delay: var(--reveal-delay, 0ms);
+    }
+
+    .js .mask.is-in > span {
+      transform: none;
+    }
+
+    .hero-copy h1 {
+      --reveal-delay: 60ms;
+    }
+
+    .hero-copy h1 .mask + .mask {
+      --reveal-delay: 140ms;
+    }
+
+    .lede {
+      --reveal-delay: 220ms;
+    }
+
+    .availability {
+      --reveal-delay: 300ms;
+    }
+
+    .readout {
+      --reveal-delay: 380ms;
+    }
+
+    .portrait {
+      --reveal-delay: 180ms;
+    }
+
+    .section-note {
+      --reveal-delay: 80ms;
+    }
+
+    .js .role li {
+      opacity: 0;
+      transform: translateY(10px);
+      transition:
+        opacity 550ms var(--ease-out),
+        transform 550ms var(--ease-out);
+    }
+
+    .js .role.is-in li {
+      opacity: 1;
+      transform: none;
+    }
+
+    .js .role.is-in li:nth-child(1) {
+      transition-delay: 90ms;
+    }
+
+    .js .role.is-in li:nth-child(2) {
+      transition-delay: 150ms;
+    }
+
+    .js .role.is-in li:nth-child(3) {
+      transition-delay: 210ms;
+    }
+
+    .email,
+    .links a {
+      text-decoration: none;
+      background-image: linear-gradient(currentColor, currentColor);
+      background-repeat: no-repeat;
+      background-position: 0 100%;
+      background-size: 100% 1px;
+      transition: background-size 320ms var(--ease-out), color 140ms ease;
+    }
+
+    .email:hover,
+    .links a:hover {
+      background-size: 100% 2px;
+    }
+
     @media (min-width: 800px) {
       .hero-left {
         align-self: stretch;
@@ -672,10 +779,25 @@
         transition-duration: 0.01ms !important;
         animation: none !important;
       }
+
+      html {
+        scroll-behavior: auto;
+      }
+
+      .js .reveal,
+      .js .role li {
+        opacity: 1;
+        transform: none;
+      }
+
+      .js .mask > span {
+        transform: none;
+      }
     }
   </style>
 </head>
 <body>
+  <script>document.documentElement.classList.add("js");</script>
   <a class="skip" href="#main">skip to content</a>
 
   <header class="masthead">
@@ -687,12 +809,12 @@
     <section class="hero" aria-labelledby="hero-title">
       <div class="hero-left">
         <div class="hero-copy">
-          <h1 id="hero-title">the model is<br> the easy part.</h1>
-          <p class="lede">I'm Danish. I work across AI engineering, data science, and security. I build the data, backend, and guardrails that make a model hold up outside a notebook.</p>
-          <p class="availability">Open to internships and junior roles in AI engineering, machine learning, and cybersecurity.</p>
+          <h1 id="hero-title"><span class="mask"><span>the model is</span></span><span class="mask"><span>the easy part.</span></span></h1>
+          <p class="lede reveal">I'm Danish. I work across AI engineering, data science, and security. I build the data, backend, and guardrails that make a model hold up outside a notebook.</p>
+          <p class="availability reveal">Open to internships and junior roles in AI engineering, machine learning, and cybersecurity.</p>
         </div>
 
-        <div class="readout" id="readout" aria-live="polite" aria-atomic="true">
+        <div class="readout reveal" id="readout" aria-live="polite" aria-atomic="true">
           <div class="readout-head">
             <span class="readout-role" id="readout-role">ai engineer</span>
             <span class="readout-score" id="readout-score">0.94</span>
@@ -705,7 +827,7 @@
         </div>
       </div>
 
-      <figure class="portrait">
+      <figure class="portrait reveal">
         <p class="hint">hover, tap, or tab a box.<span id="orbit-hint" hidden></span></p>
         <div class="stage">
           <div class="photo">
@@ -743,12 +865,12 @@
 
     <section class="evidence" aria-labelledby="evidence-title">
       <div class="section-head">
-        <h2 id="evidence-title">evidence</h2>
-        <p class="section-note">competition results and systems that ran.</p>
+        <h2 id="evidence-title"><span class="mask"><span>evidence</span></span></h2>
+        <p class="section-note reveal">competition results and systems that ran.</p>
       </div>
 
       <div class="evidence-grid">
-        <article class="role">
+        <article class="role reveal">
           <h3>ai engineer</h3>
           <ul>
             <li>
@@ -766,7 +888,7 @@
           </ul>
         </article>
 
-        <article class="role">
+        <article class="role reveal">
           <h3>data scientist</h3>
           <ul>
             <li>
@@ -784,7 +906,7 @@
           </ul>
         </article>
 
-        <article class="role">
+        <article class="role reveal">
           <h3>ai/ml</h3>
           <ul>
             <li>
@@ -798,7 +920,7 @@
           </ul>
         </article>
 
-        <article class="role">
+        <article class="role reveal">
           <h3>cyber security</h3>
           <ul>
             <li>
@@ -815,12 +937,12 @@
     </section>
 
     <section class="contact" aria-labelledby="contact-title">
-      <h2 id="contact-title">contact</h2>
+      <h2 id="contact-title"><span class="mask"><span>contact</span></span></h2>
       <div class="contact-grid">
         <div>
-          <a class="email" href="mailto:danish.hafid@gmail.com">danish.hafid@gmail.com</a>
+          <a class="email reveal" href="mailto:danish.hafid@gmail.com">danish.hafid@gmail.com</a>
         </div>
-        <ul class="links">
+        <ul class="links reveal">
           <li><a href="https://github.com/DanishXD">github.com/DanishXD</a></li>
           <li><a href="https://linkedin.com/in/danishafid">linkedin.com/in/danishafid</a></li>
           <li class="place">south tangerang, indonesia</li>
@@ -890,6 +1012,16 @@
         })
       );
 
+      if (readoutList.animate && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        readoutList.animate(
+          [
+            { opacity: 0.35, transform: "translateY(3px)" },
+            { opacity: 1, transform: "none" }
+          ],
+          { duration: 220, easing: "cubic-bezier(0.16, 1, 0.3, 1)" }
+        );
+      }
+
       boxes.forEach((box) => {
         box.classList.toggle("is-active", box.dataset.role === role);
       });
@@ -901,6 +1033,31 @@
       box.addEventListener("focus", () => render(role));
       box.addEventListener("click", () => render(role));
     });
+
+    // Reveals run once. Without IntersectionObserver or with reduced motion,
+    // everything is shown immediately.
+    (() => {
+      const targets = Array.from(document.querySelectorAll(".reveal, .mask"));
+      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+      if (reduced.matches || !("IntersectionObserver" in window)) {
+        targets.forEach((el) => el.classList.add("is-in"));
+        return;
+      }
+
+      const observer = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            if (!entry.isIntersecting) continue;
+            entry.target.classList.add("is-in");
+            observer.unobserve(entry.target);
+          }
+        },
+        { threshold: 0.15, rootMargin: "0px 0px -6% 0px" }
+      );
+
+      targets.forEach((el) => observer.observe(el));
+    })();
 
     // Orbit rig
     (() => {

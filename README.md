@@ -1,6 +1,6 @@
 # danish hafid wibisono — portfolio
 
-Live: https://danishxd.github.io/portfolio/
+Live: https://whoami-danish.vercel.app/ (primary) · https://danishxd.github.io/portfolio/ (mirror)
 
 One page, no build step, no framework. HTML, CSS, and vanilla JS.
 
@@ -42,6 +42,20 @@ Open `http://127.0.0.1:8765/`.
 
 No build command, no Node version, no server code. The site is relative-path safe,
 so it also works in a subfolder.
+
+## Deploy to Vercel
+
+The static folder deploys to the `whoami-danish` project, served at
+`https://whoami-danish.vercel.app/`.
+
+```powershell
+npx vercel link --yes --project whoami-danish
+npx vercel deploy --prod --yes
+```
+
+The project is set to framework preset "Other" with no build command, so the
+folder is uploaded as static files. Earlier deployments stay available in the
+Vercel dashboard for rollback.
 
 ## TODO
 

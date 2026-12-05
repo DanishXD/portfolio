@@ -79,8 +79,10 @@ No second typeface.
 - **Risk:** evidence becomes four identical feature cards.
   **Revision:** one ledger with hairline rows, different item counts per role.
 - **Risk:** motion everywhere.
-  **Revision:** one interaction only. The page loads still; boxes and panel
-  change state. No scroll reveals.
+  **Revision:** one ambient motion in the hero (the orbit), plus short eased
+  reveals, hovers, and a readout fade. No parallax, no scroll hijacking, no
+  cursor replacement. Every hidden state is gated on JavaScript and disabled by
+  `prefers-reduced-motion`.
 
 ## Removed after review
 
@@ -147,6 +149,35 @@ the full-body box works as a drag surface after a 5 px threshold, and a drag
 suppresses its click. `prefers-reduced-motion` draws one static frame at 13.8 s
 and yaw −7°, at the base roll; drag updates that frame without inertia. With no
 JS or no canvas, the photo and boxes stay exactly as they are.
+
+## Motion
+
+The reference is noth.in. Rea on the live page and its `main.js` found GSAP with
+ScrollTrigger, Lenis smooth scrolling, taxi page transitions, a custom cursor, a
+loader, and marquees. This page keeps the part that fits a single sheet and drops
+the rest.
+
+Taken: eased reveals with stagger, and line masks on the two headline levels.
+
+- One easing, `cubic-bezier(0.16, 1, 0.3, 1)`.
+- Reveal: opacity 0 to 1 and a 14 px rise, 600 ms. Mask: 112% translate to 0, 800 ms.
+- Stagger: 60 to 140 ms in the hero, 60 ms per ledger row inside a role.
+- The readout list fades over 220 ms when the active role changes.
+- The email and contact links draw their underline from 1 px to 2 px in 320 ms.
+
+Dropped, with the reason: Lenis scroll smoothing (native scroll keeps keyboard
+and trackpad behaviour, and the orbit already consumes the scroll delta), the
+custom cursor (the detection boxes are the cursor language), and the loader and
+marquee (no content needs them).
+
+Progressive enhancement: hidden starting states exist only after the inline
+script adds `.js` to the root element. Without JavaScript the page renders
+complete. Without `IntersectionObserver`, or with `prefers-reduced-motion:
+reduce`, every element is shown at once and smooth anchor scrolling is off.
+
+Measured with Playwright at 1440, 820 and 390: no console errors, no horizontal
+overflow, 60 fps average with the orbit running, boxes still clickable, tab order
+unchanged, reduced motion static, no-JS complete.
 
 ## Brand notes
 
