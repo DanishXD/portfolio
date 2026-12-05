@@ -88,6 +88,75 @@ The red square before the availability line. It was the only pure decoration in
 the hero. Without it the line reads as a quiet status note instead of a badge.
 The confidence scores stay because they are part of the detection language.
 
+## Orbit rig
+
+The hero gets one canvas-2D rig, three rings, six agent tiles. It is the only
+motion in the hero. The photo, detection boxes, readout, and ledger do not move.
+
+### Rings
+
+| Ring | Radius | Roll base | Roll swing | Period | Pitch | Angular speed | Agents |
+|---|---|---|---|---|---|---|---|
+| A | 1.00 R | +30° | ±14° | 12.5 s | 68° | +0.26 rad/s | omp, deepseek |
+| B | 0.82 R | −34° | ±14° | 14.5 s | 66° | −0.22 rad/s | chatgpt, opencode |
+| C | 0.90 R | 0° | ±10° | 16.0 s | 75° | +0.16 rad/s | claude, hermes |
+
+Each ring is a circle in XZ, then Rz(roll), Rx(pitch), rig Ry(yaw), rig Rx(pitch).
+Projection uses `d = 4R` and `scale = d / (d − z)`, screen `x = cx + x·scale`,
+`y = cy − y·scale`. Rig yaw precesses ±12° over 24 s. Roll phases differ, so the
+rings lean right and left at different times.
+
+### Layers
+
+1. contact shadow
+2. back canvas, `z-index: 0`, behind the cutout
+3. cutout image, `z-index: 1`
+4. front canvas, `z-index: 2`, above the cutout, below the boxes
+5. detection buttons, `z-index: 3`
+
+Both canvases are inside `.photo`, `aria-hidden`, `pointer-events: none`, and
+never focusable. A point with `z <= 0` is drawn on the back canvas; `z > 0` on the
+front. Ring lines are ink hairlines, 96 segments, no dash, no second colour.
+Segment alpha ramps from 0.35 at the back to 1 at the front. Tile size and line
+width follow the projected scale. Agents are sorted by z before drawing. Tiles
+are precomposed paper squares with a 1 px ink border and the logo inside; ChatGPT
+uses its own dark background as the tile fill, so it is not boxed twice. Names
+are drawn with `fillText` at 10 px in muted.
+
+### Radius and viewport
+
+The rig centre is 55% down the cutout. The canvas is a square centred there.
+`half = min(distance to each viewport edge) − 8 − tiltMargin`. The ring radius is
+`R = half − (tile/2 + label + 6)`. Tile base is `clamp(0.18R, 34, 46)`. Nothing
+may cross the viewport edge at 390, 820, 1024, 1280, or 1440. DPR is capped at 2.
+
+### Interaction
+
+Slow autorotation, drag with inertia and return to base motion, cursor tilt on
+the rig (8°) and on `.photo` (4°), scroll impulse, live `yaw N°` in the hint.
+`prefers-reduced-motion` draws one static frame; drag still works. With no JS or
+no canvas, the photo and boxes stay exactly as they are.
+
+## Brand notes
+
+The six marks are used as a factual "tools I use" list, subordinate to the page,
+with no endorsement claim. Findings from the vendors' own pages:
+
+- **OpenCode** permits badges and partner lockups, no recolor, no gradient, no
+  stretch, no shadow. Keep the mark small and clearly labelled.
+- **ChatGPT / OpenAI** permits the mark when it directly relates to OpenAI
+  services, unmodified and subordinate. The white blossom is placed on a solid
+  ink tile; the checkerboard background in the source JPEG was a transparency
+  artefact, not part of the mark.
+- **Claude / Anthropic** requires prior approval for mark use. The tile is a
+  draft; text-only "claude" is the fallback if approval is not obtained.
+- **DeepSeek** terms forbid logo use without permission. The tile is a draft;
+  text-only "deepseek" is the fallback.
+- **Hermes Agent** and **omp** publish no logo rule. Their marks are used at
+  small size with a text label; text-only is the fallback.
+- A footer line should say that names and marks belong to their owners and that
+  the listing does not imply endorsement.
+
 ## Review notes
 
 - 1440: the portrait is 224 × 618. The hero reads in one screen, with the
