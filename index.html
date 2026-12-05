@@ -173,23 +173,33 @@
     }
 
     .portrait {
+      position: relative;
       margin: 0;
+      padding-top: 17px;
       justify-self: end;
       align-self: start;
     }
 
     .hint {
-      margin: 0 0 7px;
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 1;
+      margin: 0;
       font-size: 10px;
       line-height: 1;
       color: var(--muted);
       text-align: right;
       letter-spacing: 0.01em;
+      white-space: nowrap;
     }
 
     .stage {
       position: relative;
       height: clamp(540px, 72vh, 700px);
+      perspective: 1000px;
+      touch-action: pan-y;
     }
 
     .photo {
@@ -197,6 +207,26 @@
       height: calc(100% - 30px);
       aspect-ratio: 493 / 1360;
       margin: 0 auto;
+      transform: rotateX(var(--tilt-rx, 0deg)) rotateY(var(--tilt-ry, 0deg));
+    }
+
+    .orbit {
+      position: absolute;
+      left: 0;
+      top: 0;
+      z-index: 0;
+      width: 0;
+      height: 0;
+      pointer-events: none;
+    }
+
+    .orbit--front {
+      z-index: 2;
+    }
+
+    .stage.is-dragging,
+    .stage.is-dragging .det {
+      cursor: grabbing;
     }
 
     .photo picture {
@@ -522,8 +552,10 @@
       padding: 16px var(--pad) 24px;
       border-top: 1px solid var(--rule);
       display: flex;
+      flex-wrap: wrap;
       justify-content: space-between;
-      gap: 24px;
+      column-gap: 24px;
+      row-gap: 4px;
       font-size: 11px;
       line-height: 1.4;
       color: var(--muted);
@@ -531,6 +563,10 @@
 
     .footer p {
       margin: 0;
+    }
+
+    .footer-note {
+      flex-basis: 100%;
     }
 
     @media (min-width: 800px) {
@@ -670,14 +706,16 @@
       </div>
 
       <figure class="portrait">
-        <p class="hint">hover, tap, or tab a box</p>
+        <p class="hint">hover, tap, or tab a box.<span id="orbit-hint" hidden></span></p>
         <div class="stage">
           <div class="photo">
             <div class="contact-shadow" aria-hidden="true"></div>
+            <canvas class="orbit orbit--back" aria-hidden="true"></canvas>
             <picture>
               <source type="image/webp" srcset="assets/danish-1x.webp 1x, assets/danish-2x.webp 2x">
               <img src="assets/danish-2x.png" width="493" height="1360" alt="Danish Hafid Wibisono standing in a navy blazer and dark trousers, cut out from the background.">
             </picture>
+            <canvas class="orbit orbit--front" aria-hidden="true"></canvas>
 
             <button class="det det--head is-active" type="button" data-role="ai engineer" aria-controls="readout" aria-label="Show evidence for AI engineer, confidence 0.94">
               <span class="box-label">ai engineer <span class="score">0.94</span></span>
@@ -794,6 +832,7 @@
   <footer class="footer">
     <p>danish hafid wibisono</p>
     <p>2026</p>
+    <p class="footer-note">names and marks belong to their owners; listing here does not imply endorsement.</p>
   </footer>
 
   <script>
@@ -862,6 +901,538 @@
       box.addEventListener("focus", () => render(role));
       box.addEventListener("click", () => render(role));
     });
+
+    // Orbit rig
+    (() => {
+      const stage = document.querySelector(".stage");
+      const photo = document.querySelector(".photo");
+      const hint = document.getElementById("orbit-hint");
+      const backCanvas = document.querySelector(".orbit--back");
+      const frontCanvas = document.querySelector(".orbit--front");
+      if (!stage || !photo || !hint || !backCanvas || !frontCanvas) return;
+
+      const back = backCanvas.getContext("2d");
+      const front = frontCanvas.getContext("2d");
+      if (!back || !front) return;
+
+      const TAU = Math.PI * 2;
+      const DEG = Math.PI / 180;
+      const INK = "22, 24, 29";
+      const LABEL_INK = "#5F636B";
+      const SEGMENTS = 96;
+      const MIN_HALF = 120;
+      const TILE_MIN = 34;
+      const TILE_MAX = 46;
+      const TILE_GAP = 20;
+      const STATIC_YAW = -7 * DEG;
+      const STATIC_TIME = 13.8;
+      const clamp = (value, low, high) => (value < low ? low : value > high ? high : value);
+      const INK_LEVELS = Array.from(
+        { length: 64 },
+        (_, i) => "rgba(" + INK + "," + (0.35 + (0.65 * i) / 63).toFixed(3) + ")"
+      );
+
+      const RINGS = [
+        { radius: 1.0, roll: 30, swing: 14, period: 12.5, phase: 0, pitch: 68, speed: 0.26 },
+        { radius: 0.82, roll: -34, swing: 14, period: 14.5, phase: 2.1, pitch: 66, speed: -0.22 },
+        { radius: 0.9, roll: 0, swing: 10, period: 16, phase: 4.2, pitch: 75, speed: 0.16 }
+      ];
+
+      const agents = [
+        { ring: 0, name: "omp", offset: 0.4, src: "assets/agents/tile-omp.webp" },
+        { ring: 0, name: "deepseek", offset: 0.4 + Math.PI + 0.45, src: "assets/agents/tile-deepseek.webp" },
+        { ring: 1, name: "chatgpt", offset: 2.6, src: "assets/agents/tile-chatgpt.webp" },
+        { ring: 1, name: "opencode", offset: 2.6 + Math.PI - 0.4, src: "assets/agents/tile-opencode.webp" },
+        { ring: 2, name: "claude", offset: 6.0, src: "assets/agents/tile-claude.webp" },
+        { ring: 2, name: "hermes", offset: 6.0 + Math.PI + 0.35, src: "assets/agents/tile-hermes.webp" }
+      ].map((agent) => {
+        const image = new Image();
+        image.decoding = "async";
+        image.src = agent.src;
+        return { ...agent, image, x: 0, y: 0, z: 0, scale: 1 };
+      });
+
+      const state = {
+        half: 0,
+        R: 0,
+        tileBase: TILE_MIN,
+        dpr: 1,
+        time: 0,
+        spinAngle: 0,
+        spinSpeed: 0,
+        yaw: 0,
+        pitch: -6 * DEG,
+        dragYaw: 0,
+        dragPitch: 0,
+        velYaw: 0,
+        velPitch: 0,
+        tiltX: 0,
+        tiltY: 0,
+        tiltTargetX: 0,
+        tiltTargetY: 0,
+        reduced: false,
+        dragging: false,
+        suppressClick: false,
+        hintDeg: null,
+        photoRx: 99,
+        photoRy: 99,
+        ready: false
+      };
+
+      const points = RINGS.map(() =>
+        Array.from({ length: SEGMENTS + 1 }, () => ({ x: 0, y: 0, z: 0, s: 1 }))
+      );
+      const contexts = [back, front];
+
+      let onScreen = true;
+      let raf = 0;
+      let lastTick = 0;
+      let measureQueued = 0;
+
+      function project(x0, y0, z0, roll, pitch, yaw, rigPitch, out) {
+        const cr = Math.cos(roll);
+        const sr = Math.sin(roll);
+        const cp = Math.cos(pitch);
+        const sp = Math.sin(pitch);
+        const cy = Math.cos(yaw);
+        const sy = Math.sin(yaw);
+        const cq = Math.cos(rigPitch);
+        const sq = Math.sin(rigPitch);
+
+        const x1 = x0 * cr - y0 * sr;
+        const y1 = x0 * sr + y0 * cr;
+        const z1 = z0;
+
+        const x2 = x1;
+        const y2 = y1 * cp - z1 * sp;
+        const z2 = y1 * sp + z1 * cp;
+
+        const x3 = x2 * cy + z2 * sy;
+        const z3 = -x2 * sy + z2 * cy;
+
+        const y4 = y2 * cq - z3 * sq;
+        const z4 = y2 * sq + z3 * cq;
+
+        const d = 4 * state.R;
+        const scale = d / (d - z4);
+
+        out.x = x3 * scale;
+        out.y = -y4 * scale;
+        out.z = z4;
+        out.s = scale;
+      }
+
+      function ringRoll(ring) {
+        if (state.reduced) return ring.roll * DEG;
+        return (ring.roll + ring.swing * Math.sin((TAU * state.time) / ring.period + ring.phase)) * DEG;
+      }
+
+      function updatePose(dt) {
+        const ease = 1 - Math.exp(-dt * 7);
+        state.tiltX += (state.tiltTargetX - state.tiltX) * ease;
+        state.tiltY += (state.tiltTargetY - state.tiltY) * ease;
+
+        if (state.reduced) {
+          state.yaw = STATIC_YAW + state.dragYaw;
+          state.pitch = -6 * DEG + state.dragPitch;
+        } else {
+          state.yaw = 12 * DEG * Math.sin((TAU * state.time) / 24) + state.dragYaw + state.tiltX * 8 * DEG;
+          state.pitch = -6 * DEG + state.dragPitch + state.tiltY * 8 * DEG;
+        }
+
+        const rx = state.reduced ? 0 : state.tiltY * 4;
+        const ry = state.reduced ? 0 : state.tiltX * 4;
+        if (Math.abs(rx - state.photoRx) > 0.03 || Math.abs(ry - state.photoRy) > 0.03) {
+          state.photoRx = rx;
+          state.photoRy = ry;
+          photo.style.setProperty("--tilt-rx", rx.toFixed(2) + "deg");
+          photo.style.setProperty("--tilt-ry", ry.toFixed(2) + "deg");
+        }
+      }
+
+      function step(dt) {
+        state.time += dt;
+        state.spinAngle += state.spinSpeed * dt;
+        state.spinSpeed *= Math.exp(-dt / 0.45);
+        if (Math.abs(state.spinSpeed) < 0.002) state.spinSpeed = 0;
+
+        if (!state.dragging && !state.reduced) {
+          state.dragYaw = clamp(state.dragYaw + state.velYaw * dt, -1.05, 1.05);
+          state.dragPitch = clamp(state.dragPitch + state.velPitch * dt, -0.4, 0.4);
+          const damp = Math.exp(-dt / 0.32);
+          state.velYaw *= damp;
+          state.velPitch *= damp;
+          const back = 1 - Math.exp(-dt / 1.35);
+          state.dragYaw -= state.dragYaw * back;
+          state.dragPitch -= state.dragPitch * back;
+        }
+
+        updatePose(dt);
+      }
+
+      function draw() {
+        if (!state.ready) return;
+        const half = state.half;
+        const size = half * 2;
+        const dpr = state.dpr;
+
+        for (const ctx of contexts) {
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          ctx.clearRect(0, 0, size, size);
+          ctx.lineCap = "butt";
+          ctx.imageSmoothingEnabled = true;
+          ctx.imageSmoothingQuality = "high";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "top";
+          ctx.font = '500 10px "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif';
+          ctx.fillStyle = LABEL_INK;
+        }
+
+        for (let ri = 0; ri < RINGS.length; ri++) {
+          const ring = RINGS[ri];
+          const roll = ringRoll(ring);
+          const pitch = ring.pitch * DEG;
+          const radius = ring.radius * state.R;
+          const list = points[ri];
+
+          for (let i = 0; i <= SEGMENTS; i++) {
+            const t = (i / SEGMENTS) * TAU;
+            project(radius * Math.cos(t), 0, radius * Math.sin(t), roll, pitch, state.yaw, state.pitch, list[i]);
+          }
+
+          for (let i = 0; i < SEGMENTS; i++) {
+            const a = list[i];
+            const b = list[i + 1];
+            const z = (a.z + b.z) * 0.5;
+            const ctx = z <= 0 ? back : front;
+            const depth = clamp(z / state.R, -1, 1);
+            const level = Math.round(((depth + 1) / 2) * (INK_LEVELS.length - 1));
+            ctx.strokeStyle = INK_LEVELS[level];
+            ctx.lineWidth = (a.s + b.s) * 0.5;
+            ctx.beginPath();
+            ctx.moveTo(half + a.x, half + a.y);
+            ctx.lineTo(half + b.x, half + b.y);
+            ctx.stroke();
+          }
+        }
+
+        for (const agent of agents) {
+          const ring = RINGS[agent.ring];
+          const roll = ringRoll(ring);
+          const pitch = ring.pitch * DEG;
+          const radius = ring.radius * state.R;
+          const angle = agent.offset + ring.speed * state.time + state.spinAngle;
+          project(radius * Math.cos(angle), 0, radius * Math.sin(angle), roll, pitch, state.yaw, state.pitch, agent);
+        }
+
+        agents.sort((a, b) => a.z - b.z);
+
+        for (const agent of agents) {
+          const depth = clamp(agent.z / state.R, -1, 1);
+          const alpha = 0.35 + 0.325 * (depth + 1);
+          const tile = state.tileBase * agent.scale;
+          const x = state.half + agent.x;
+          const y = state.half + agent.y;
+          const ctx = agent.z > 0 ? front : back;
+
+          ctx.globalAlpha = alpha;
+          ctx.drawImage(agent.image, x - tile / 2, y - tile / 2, tile, tile);
+          ctx.globalAlpha = Math.max(0.62, alpha);
+          ctx.fillText(agent.name, x, y + tile / 2 + 4);
+          ctx.globalAlpha = 1;
+        }
+      }
+
+      function updateHint() {
+        const deg = Math.round(state.yaw / DEG);
+        if (deg === state.hintDeg) return;
+        state.hintDeg = deg;
+        hint.textContent = " drag to spin. yaw " + deg + "°";
+      }
+
+      function shouldAnimate() {
+        return state.ready && !state.reduced && !document.hidden && onScreen;
+      }
+
+      function tick(now) {
+        raf = 0;
+        if (!shouldAnimate()) return;
+        const dt = Math.min(50, Math.max(0, now - lastTick)) / 1000;
+        lastTick = now;
+        step(dt);
+        draw();
+        updateHint();
+        raf = requestAnimationFrame(tick);
+      }
+
+      function start() {
+        if (raf || !shouldAnimate()) return;
+        lastTick = performance.now();
+        raf = requestAnimationFrame(tick);
+      }
+
+      function stop() {
+        if (raf) cancelAnimationFrame(raf);
+        raf = 0;
+      }
+
+      function measure() {
+        const width = photo.offsetWidth;
+        const height = photo.offsetHeight;
+        if (!width || !height) return;
+
+        const stageBox = stage.getBoundingClientRect();
+        const centreX = stageBox.left + photo.offsetLeft + width / 2;
+        const vw = document.documentElement.clientWidth;
+        // Horizontal edges only: the page scrolls vertically, so the bottom of
+        // the viewport must not shrink the rig below the cutout width.
+        const edge = Math.min(centreX, vw - centreX);
+        const half = Math.max(MIN_HALF, edge - 16);
+
+        let tile = TILE_MIN;
+        let R = half - (tile / 2 + TILE_GAP);
+        for (let i = 0; i < 3; i++) {
+          tile = clamp(0.18 * R, TILE_MIN, TILE_MAX);
+          R = half - (tile / 2 + TILE_GAP);
+        }
+
+        const dpr = Math.min(2, window.devicePixelRatio || 1);
+        const px = Math.max(1, Math.round(half * 2 * dpr));
+        const css = half * 2;
+
+        for (const canvas of [backCanvas, frontCanvas]) {
+          if (canvas.width !== px) canvas.width = px;
+          if (canvas.height !== px) canvas.height = px;
+          canvas.style.width = css + "px";
+          canvas.style.height = css + "px";
+          canvas.style.left = width / 2 - half + "px";
+          canvas.style.top = height * 0.55 - half + "px";
+        }
+
+        state.half = half;
+        state.R = R;
+        state.tileBase = tile;
+        state.dpr = dpr;
+      }
+
+      function queueMeasure() {
+        if (measureQueued) return;
+        measureQueued = requestAnimationFrame(() => {
+          measureQueued = 0;
+          measure();
+          updatePose(0);
+          draw();
+          updateHint();
+        });
+      }
+
+      function setReduced(reduced) {
+        state.reduced = reduced;
+        if (reduced) {
+          stop();
+          state.time = STATIC_TIME;
+          state.spinAngle = 0;
+          state.spinSpeed = 0;
+          state.velYaw = 0;
+          state.velPitch = 0;
+          state.dragYaw = 0;
+          state.dragPitch = 0;
+          state.tiltTargetX = 0;
+          state.tiltTargetY = 0;
+          state.tiltX = 0;
+          state.tiltY = 0;
+          updatePose(0);
+          draw();
+          updateHint();
+        } else {
+          state.hintDeg = null;
+          start();
+        }
+      }
+
+      // Drag. The full-body box covers the cutout, so it doubles as the drag
+      // surface: a tap still clicks it, a drag spins the rig without a click.
+      const drag = { id: null, startX: 0, startY: 0, lastX: 0, lastY: 0, lastTime: 0, active: false };
+      let suppressTimer = 0;
+
+      function beginDrag(e) {
+        drag.active = true;
+        state.dragging = true;
+        state.velYaw = 0;
+        state.velPitch = 0;
+        if (e.pointerType === "mouse") stage.classList.add("is-dragging");
+        if (drag.id !== null) {
+          try {
+            stage.setPointerCapture(drag.id);
+          } catch {
+            // capture is optional
+          }
+        }
+      }
+
+      function applyDrag(dx, dy, dt) {
+        const k = 0.0055;
+        state.dragYaw = clamp(state.dragYaw + dx * k, -1.05, 1.05);
+        state.dragPitch = clamp(state.dragPitch + dy * 0.004, -0.4, 0.4);
+        if (dt > 0) {
+          const vy = clamp((dx * k) / dt, -6, 6);
+          const vp = clamp((dy * 0.004) / dt, -4, 4);
+          state.velYaw = state.velYaw * 0.7 + vy * 0.3;
+          state.velPitch = state.velPitch * 0.7 + vp * 0.3;
+        }
+      }
+
+      function endDrag(e) {
+        if (e && e.pointerId !== drag.id) return;
+        if (drag.active) {
+          state.suppressClick = true;
+          window.clearTimeout(suppressTimer);
+          suppressTimer = window.setTimeout(() => {
+            state.suppressClick = false;
+          }, 400);
+        }
+        drag.id = null;
+        drag.active = false;
+        state.dragging = false;
+        stage.classList.remove("is-dragging");
+        if (state.reduced) {
+          state.velYaw = 0;
+          state.velPitch = 0;
+          updatePose(0);
+          draw();
+        }
+      }
+
+      stage.addEventListener("pointerdown", (e) => {
+        if (e.button !== undefined && e.button !== 0) return;
+        const box = e.target.closest ? e.target.closest(".det") : null;
+        const body = Boolean(box && box.classList.contains("det--body"));
+        if (box && !body) return;
+
+        state.suppressClick = false;
+        drag.id = e.pointerId;
+        drag.startX = drag.lastX = e.clientX;
+        drag.startY = drag.lastY = e.clientY;
+        drag.lastTime = e.timeStamp;
+        drag.active = false;
+        if (!body) beginDrag(e);
+      });
+
+      stage.addEventListener("pointermove", (e) => {
+        if (drag.id !== e.pointerId) {
+          if (!state.reduced && e.pointerType === "mouse") {
+            const box = stage.getBoundingClientRect();
+            state.tiltTargetX = clamp(((e.clientX - box.left) / box.width) * 2 - 1, -1, 1);
+            state.tiltTargetY = clamp(((e.clientY - box.top) / box.height) * 2 - 1, -1, 1);
+          }
+          return;
+        }
+
+        if (!drag.active) {
+          const total = Math.hypot(e.clientX - drag.startX, e.clientY - drag.startY);
+          if (total < 5) return;
+          const dx = e.clientX - drag.startX;
+          const dy = e.clientY - drag.startY;
+          if (e.pointerType === "touch" && Math.abs(dy) > Math.abs(dx)) return;
+          beginDrag(e);
+          return;
+        }
+
+        const now = e.timeStamp;
+        const dt = Math.max(1, now - drag.lastTime) / 1000;
+        applyDrag(e.clientX - drag.lastX, e.clientY - drag.lastY, dt);
+        drag.lastX = e.clientX;
+        drag.lastY = e.clientY;
+        drag.lastTime = now;
+
+        if (state.reduced) {
+          updatePose(0);
+          draw();
+          updateHint();
+        }
+      });
+
+      stage.addEventListener("pointerup", endDrag);
+      stage.addEventListener("pointercancel", endDrag);
+
+      stage.addEventListener("pointerleave", () => {
+        if (!drag.active) {
+          state.tiltTargetX = 0;
+          state.tiltTargetY = 0;
+        }
+      });
+
+      stage.addEventListener(
+        "click",
+        (e) => {
+          if (state.suppressClick && e.target.closest && e.target.closest(".det")) {
+            e.stopPropagation();
+            e.preventDefault();
+            state.suppressClick = false;
+          }
+        },
+        true
+      );
+
+      let lastScrollY = window.scrollY;
+      window.addEventListener(
+        "scroll",
+        () => {
+          const y = window.scrollY;
+          const delta = y - lastScrollY;
+          lastScrollY = y;
+          if (state.reduced) return;
+          state.spinSpeed = clamp(state.spinSpeed + delta * 0.006, -1.6, 1.6);
+        },
+        { passive: true }
+      );
+
+      document.addEventListener("visibilitychange", () => {
+        if (document.hidden) stop();
+        else start();
+      });
+
+      if (window.IntersectionObserver) {
+        const observer = new IntersectionObserver(
+          (entries) => {
+            onScreen = entries[entries.length - 1].isIntersecting;
+            if (onScreen) start();
+            else stop();
+          },
+          { threshold: 0 }
+        );
+        observer.observe(stage);
+      }
+
+      window.addEventListener("resize", queueMeasure);
+      if (window.ResizeObserver) {
+        const observer = new ResizeObserver(queueMeasure);
+        observer.observe(stage);
+        observer.observe(photo);
+      }
+
+      const reducedQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+      state.reduced = reducedQuery.matches;
+      if (state.reduced) state.time = STATIC_TIME;
+      if (reducedQuery.addEventListener) reducedQuery.addEventListener("change", (e) => setReduced(e.matches));
+
+      async function boot() {
+        try {
+          await Promise.all([document.fonts ? document.fonts.ready : Promise.resolve(), ...agents.map((agent) => agent.image.decode())]);
+        } catch {
+          return;
+        }
+        state.ready = true;
+        hint.hidden = false;
+        measure();
+        updatePose(0);
+        draw();
+        updateHint();
+        start();
+      }
+
+      boot();
+    })();
   </script>
 </body>
 </html>
