@@ -1,5 +1,7 @@
 # danish hafid wibisono — portfolio
 
+Live: https://danishxd.github.io/portfolio/
+
 One page, no build step, no framework. HTML, CSS, and vanilla JS.
 
 ## Files
