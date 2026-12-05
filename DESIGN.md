@@ -90,22 +90,24 @@ The confidence scores stay because they are part of the detection language.
 
 ## Orbit rig
 
-The hero gets one canvas-2D rig, three rings, six agent tiles. It is the only
-ambient motion in the hero. The readout and ledger do not move; the cutout and
-its boxes may tilt up to 4° with a fine pointer.
+The hero gets one canvas-2D rig, one visible ring, six agent tiles. It is the
+only ambient motion in the hero. The readout and ledger do not move; the cutout
+and its boxes may tilt up to 4° with a fine pointer.
 
-### Rings
+### Ring
 
-| Ring | Radius | Roll base | Roll swing | Period | Pitch | Angular speed | Agents |
-|---|---|---|---|---|---|---|---|
-| A | 1.00 R | +30° | ±14° | 12.5 s | 68° | +0.26 rad/s | omp, deepseek |
-| B | 0.82 R | −34° | ±14° | 14.5 s | 66° | −0.22 rad/s | chatgpt, opencode |
-| C | 0.90 R | 0° | ±10° | 16.0 s | 75° | +0.16 rad/s | claude, hermes |
+| Radius x / z | Roll base | Roll swing | Period | Pitch | Angular speed | Agents |
+|---|---|---|---|---|---|---|
+| 1.00 rx / 1.00 rz | +18° | ±12° | 12.5 s | 72° | +0.20 rad/s | all six |
 
-Each ring is a circle in XZ, then Rz(roll), Rx(pitch), rig Ry(yaw), rig Rx(pitch).
-Projection uses `d = 4R` and `scale = d / (d − z)`, screen `x = cx + x·scale`,
-`y = cy − y·scale`. Rig yaw precesses ±12° over 24 s. Roll phases differ, so the
-rings lean right and left at different times.
+The ring is an ellipse in XZ, then Rz(roll), Rx(pitch), rig Ry(yaw), rig
+Rx(pitch). Projection uses `d = 4rz` and `scale = d / (d − z)`, screen
+`x = cx + x·scale`, `y = cy − y·scale`. Rig yaw precesses ±12° over 24 s, so the
+ring leans left and right. The ring is sized to the cutout, not to the viewport:
+`rx` is about 0.78 of the photo width, `rz` about 0.45 of its height, and the
+centre sits at 38% of the cutout. The top of the ring clears the head and the
+front arc crosses the thighs, which is what makes the logos read as circling the
+body instead of sitting in a halo.
 
 ### Layers
 
@@ -119,21 +121,22 @@ rings lean right and left at different times.
 
 Both canvases are inside `.photo`, `aria-hidden`, `pointer-events: none`, and
 never focusable. A point with `z <= 0` is drawn on the back canvas; `z > 0` on the
-front. Ring lines are ink hairlines, 96 segments, no dash, no second colour.
-Segment alpha ramps from 0.35 at the back to 1 at the front. Tile size and line
-width follow the projected scale. Agents are sorted by z before drawing. Tiles
-are precomposed paper squares with a 1 px ink border and the logo inside; ChatGPT
-uses its own dark background as the tile fill, so it is not boxed twice. Names
-are drawn with `fillText` at 10 px in muted.
+front. The ring is an ink hairline, 96 segments, no dash, no second colour.
+Segment alpha ramps from 0.35 at the back to 1 at the front, using
+`z / (rz·cos pitch)` as depth so the pitch does not flatten the contrast. Tile
+size and line width follow the projected scale. Agents are sorted by z before
+drawing. Tiles are precomposed paper squares with a 1 px ink border and the logo
+inside; ChatGPT uses its own dark background as the tile fill, so it is not boxed
+twice. Names are drawn with `fillText` at 10 px in muted, at tile alpha.
 
 ### Radius and viewport
 
-The rig centre is 55% down the cutout. The canvas is a square centred there.
-Distances are measured horizontally to the viewport edges only: the page scrolls
-vertically, so the fold must not shrink the rig. `half = max(120, min(centre x,
-viewport width − centre x) − 16)`. The ring radius is `R = half − (tile/2 + 20)`,
-and the tile base is `clamp(0.18R, 34, 46)`. Nothing may cross the viewport edge
-at 390, 820, 1024, 1280, or 1440. DPR is capped at 2.
+The canvas is a rectangle centred on the ring, not a viewport-sized square.
+`tile = clamp(photo width × 0.12, 28, 42)`, `rx = min(photo width × 0.78,
+horizontal edge distance − tile/2 − 14)`, `rz = min(photo height × 0.42, rx ×
+1.6)`. The canvas is wide enough for the projected ellipse and the front
+perspective, and clamped horizontally so it never crosses the viewport edge at
+390, 820, 1024, 1280, or 1440. DPR is capped at 2.
 
 ### Interaction
 
@@ -162,8 +165,8 @@ with no endorsement claim. Findings from the vendors' own pages:
   text-only "deepseek" is the fallback.
 - **Hermes Agent** and **omp** publish no logo rule. Their marks are used at
   small size with a text label; text-only is the fallback.
-- A footer line should say that names and marks belong to their owners and that
-  the listing does not imply endorsement.
+- The footer says that names and marks belong to their owners and that the
+  listing does not imply endorsement.
 
 ## Review notes
 

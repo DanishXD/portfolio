@@ -920,10 +920,7 @@
       const INK = "22, 24, 29";
       const LABEL_INK = "#5F636B";
       const SEGMENTS = 96;
-      const MIN_HALF = 120;
-      const TILE_MIN = 34;
-      const TILE_MAX = 46;
-      const TILE_GAP = 20;
+      const TILE_MIN = 28;
       const STATIC_YAW = -7 * DEG;
       const STATIC_TIME = 13.8;
       const clamp = (value, low, high) => (value < low ? low : value > high ? high : value);
@@ -933,18 +930,16 @@
       );
 
       const RINGS = [
-        { radius: 1.0, roll: 30, swing: 14, period: 12.5, phase: 0, pitch: 68, speed: 0.26 },
-        { radius: 0.82, roll: -34, swing: 14, period: 14.5, phase: 2.1, pitch: 66, speed: -0.22 },
-        { radius: 0.9, roll: 0, swing: 10, period: 16, phase: 4.2, pitch: 75, speed: 0.16 }
+        { radius: 1.0, roll: 18, swing: 12, period: 12.5, phase: 0, pitch: 72, speed: 0.2 }
       ];
 
       const agents = [
-        { ring: 0, name: "omp", offset: 0.4, src: "assets/agents/tile-omp.webp" },
-        { ring: 0, name: "deepseek", offset: 0.4 + Math.PI + 0.45, src: "assets/agents/tile-deepseek.webp" },
-        { ring: 1, name: "chatgpt", offset: 2.6, src: "assets/agents/tile-chatgpt.webp" },
-        { ring: 1, name: "opencode", offset: 2.6 + Math.PI - 0.4, src: "assets/agents/tile-opencode.webp" },
-        { ring: 2, name: "claude", offset: 6.0, src: "assets/agents/tile-claude.webp" },
-        { ring: 2, name: "hermes", offset: 6.0 + Math.PI + 0.35, src: "assets/agents/tile-hermes.webp" }
+        { ring: 0, name: "omp", offset: 0.25, src: "assets/agents/tile-omp.webp" },
+        { ring: 0, name: "opencode", offset: 1.3, src: "assets/agents/tile-opencode.webp" },
+        { ring: 0, name: "chatgpt", offset: 2.35, src: "assets/agents/tile-chatgpt.webp" },
+        { ring: 0, name: "claude", offset: 3.45, src: "assets/agents/tile-claude.webp" },
+        { ring: 0, name: "hermes", offset: 4.5, src: "assets/agents/tile-hermes.webp" },
+        { ring: 0, name: "deepseek", offset: 5.55, src: "assets/agents/tile-deepseek.webp" }
       ].map((agent) => {
         const image = new Image();
         image.decoding = "async";
@@ -953,8 +948,11 @@
       });
 
       const state = {
-        half: 0,
-        R: 0,
+        rx: 0,
+        rz: 0,
+        cw: 0,
+        ch: 0,
+        centerY: 0,
         tileBase: TILE_MIN,
         dpr: 1,
         time: 0,
@@ -1013,7 +1011,7 @@
         const y4 = y2 * cq - z3 * sq;
         const z4 = y2 * sq + z3 * cq;
 
-        const d = 4 * state.R;
+        const d = 4 * state.rz;
         const scale = d / (d - z4);
 
         out.x = x3 * scale;
@@ -1072,13 +1070,15 @@
 
       function draw() {
         if (!state.ready) return;
-        const half = state.half;
-        const size = half * 2;
+        const cw = state.cw;
+        const ch = state.ch;
+        const cx = cw / 2;
+        const cy = ch / 2;
         const dpr = state.dpr;
 
         for (const ctx of contexts) {
           ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-          ctx.clearRect(0, 0, size, size);
+          ctx.clearRect(0, 0, cw, ch);
           ctx.lineCap = "butt";
           ctx.imageSmoothingEnabled = true;
           ctx.imageSmoothingQuality = "high";
@@ -1092,12 +1092,14 @@
           const ring = RINGS[ri];
           const roll = ringRoll(ring);
           const pitch = ring.pitch * DEG;
-          const radius = ring.radius * state.R;
+          const rx = ring.radius * state.rx;
+          const rz = ring.radius * state.rz;
+          const zRange = Math.max(1, rz * Math.cos(pitch));
           const list = points[ri];
 
           for (let i = 0; i <= SEGMENTS; i++) {
             const t = (i / SEGMENTS) * TAU;
-            project(radius * Math.cos(t), 0, radius * Math.sin(t), roll, pitch, state.yaw, state.pitch, list[i]);
+            project(rx * Math.cos(t), 0, rz * Math.sin(t), roll, pitch, state.yaw, state.pitch, list[i]);
           }
 
           for (let i = 0; i < SEGMENTS; i++) {
@@ -1105,13 +1107,13 @@
             const b = list[i + 1];
             const z = (a.z + b.z) * 0.5;
             const ctx = z <= 0 ? back : front;
-            const depth = clamp(z / state.R, -1, 1);
+            const depth = clamp(z / zRange, -1, 1);
             const level = Math.round(((depth + 1) / 2) * (INK_LEVELS.length - 1));
             ctx.strokeStyle = INK_LEVELS[level];
             ctx.lineWidth = (a.s + b.s) * 0.5;
             ctx.beginPath();
-            ctx.moveTo(half + a.x, half + a.y);
-            ctx.lineTo(half + b.x, half + b.y);
+            ctx.moveTo(cx + a.x, cy + a.y);
+            ctx.lineTo(cx + b.x, cy + b.y);
             ctx.stroke();
           }
         }
@@ -1120,24 +1122,26 @@
           const ring = RINGS[agent.ring];
           const roll = ringRoll(ring);
           const pitch = ring.pitch * DEG;
-          const radius = ring.radius * state.R;
+          const rx = ring.radius * state.rx;
+          const rz = ring.radius * state.rz;
           const angle = agent.offset + ring.speed * state.time + state.spinAngle;
-          project(radius * Math.cos(angle), 0, radius * Math.sin(angle), roll, pitch, state.yaw, state.pitch, agent);
+          project(rx * Math.cos(angle), 0, rz * Math.sin(angle), roll, pitch, state.yaw, state.pitch, agent);
+          const zRange = Math.max(1, rz * Math.cos(pitch));
+          agent.depth = clamp(agent.z / zRange, -1, 1);
         }
 
         agents.sort((a, b) => a.z - b.z);
 
         for (const agent of agents) {
-          const depth = clamp(agent.z / state.R, -1, 1);
-          const alpha = 0.35 + 0.325 * (depth + 1);
+          const alpha = 0.35 + 0.325 * (agent.depth + 1);
           const tile = state.tileBase * agent.scale;
-          const x = state.half + agent.x;
-          const y = state.half + agent.y;
+          const x = cx + agent.x;
+          const y = cy + agent.y;
           const ctx = agent.z > 0 ? front : back;
 
           ctx.globalAlpha = alpha;
           ctx.drawImage(agent.image, x - tile / 2, y - tile / 2, tile, tile);
-          ctx.globalAlpha = Math.max(0.62, alpha);
+          ctx.globalAlpha = Math.min(1, alpha + 0.12);
           ctx.fillText(agent.name, x, y + tile / 2 + 4);
           ctx.globalAlpha = 1;
         }
@@ -1184,33 +1188,32 @@
         const stageBox = stage.getBoundingClientRect();
         const centreX = stageBox.left + photo.offsetLeft + width / 2;
         const vw = document.documentElement.clientWidth;
-        // Horizontal edges only: the page scrolls vertically, so the bottom of
-        // the viewport must not shrink the rig below the cutout width.
         const edge = Math.min(centreX, vw - centreX);
-        const half = Math.max(MIN_HALF, edge - 16);
-
-        let tile = TILE_MIN;
-        let R = half - (tile / 2 + TILE_GAP);
-        for (let i = 0; i < 3; i++) {
-          tile = clamp(0.18 * R, TILE_MIN, TILE_MAX);
-          R = half - (tile / 2 + TILE_GAP);
-        }
+        const tile = clamp(width * 0.12, 28, 42);
+        const rx = Math.max(80, Math.min(width * 0.78, edge - tile / 2 - 14));
+        const rz = Math.min(height * 0.42, rx * 1.6);
+        const centerY = height * 0.38;
+        const cw = 2 * Math.min(edge - 2, rx * 1.18 + tile / 2 + 12);
+        const ch = 2 * (rz * 1.1 + tile / 2 + 16);
 
         const dpr = Math.min(2, window.devicePixelRatio || 1);
-        const px = Math.max(1, Math.round(half * 2 * dpr));
-        const css = half * 2;
+        const pxW = Math.max(1, Math.round(cw * dpr));
+        const pxH = Math.max(1, Math.round(ch * dpr));
 
         for (const canvas of [backCanvas, frontCanvas]) {
-          if (canvas.width !== px) canvas.width = px;
-          if (canvas.height !== px) canvas.height = px;
-          canvas.style.width = css + "px";
-          canvas.style.height = css + "px";
-          canvas.style.left = width / 2 - half + "px";
-          canvas.style.top = height * 0.55 - half + "px";
+          if (canvas.width !== pxW) canvas.width = pxW;
+          if (canvas.height !== pxH) canvas.height = pxH;
+          canvas.style.width = cw + "px";
+          canvas.style.height = ch + "px";
+          canvas.style.left = width / 2 - cw / 2 + "px";
+          canvas.style.top = centerY - ch / 2 + "px";
         }
 
-        state.half = half;
-        state.R = R;
+        state.rx = rx;
+        state.rz = rz;
+        state.cw = cw;
+        state.ch = ch;
+        state.centerY = centerY;
         state.tileBase = tile;
         state.dpr = dpr;
       }
