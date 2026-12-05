@@ -1,0 +1,867 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>danish hafid wibisono | ai engineering, data science, security</title>
+  <meta name="description" content="Danish Hafid Wibisono, AI student at IPB University. AI engineering, data science, and security work, with competition results and shipped systems.">
+  <meta name="theme-color" content="#F3F2ED">
+  <meta property="og:title" content="danish hafid wibisono">
+  <meta property="og:description" content="AI engineering, data science, and security. Competition results and systems that ran.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23F3F2ED'/%3E%3Crect x='3' y='3' width='10' height='10' fill='none' stroke='%23C22D20' stroke-width='2'/%3E%3C/svg%3E">
+  <link rel="preload" href="assets/fonts/bricolage-grotesque-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <style>
+    @font-face {
+      font-family: "Bricolage Grotesque";
+      src: url("assets/fonts/bricolage-grotesque-latin.woff2") format("woff2");
+      font-weight: 200 800;
+      font-stretch: 75% 100%;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    :root {
+      --paper: #f3f2ed;
+      --ink: #16181d;
+      --muted: #5f636b;
+      --rule: #d8d6cf;
+      --accent: #c22d20;
+      --accent-line: rgba(194, 45, 32, 0.55);
+      --measure: 1240px;
+      --pad: clamp(20px, 4vw, 56px);
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      background: var(--paper);
+    }
+
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+      font-size: 16px;
+      line-height: 1.55;
+      font-optical-sizing: auto;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    ::selection {
+      background: var(--accent);
+      color: var(--paper);
+    }
+
+    a {
+      color: inherit;
+      text-decoration: underline;
+      text-decoration-thickness: 1px;
+      text-underline-offset: 3px;
+      transition: color 140ms ease;
+    }
+
+    a:hover {
+      color: var(--accent);
+    }
+
+    a:focus-visible,
+    button:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+    }
+
+    img {
+      max-width: 100%;
+    }
+
+    .skip {
+      position: absolute;
+      left: var(--pad);
+      top: 12px;
+      z-index: 20;
+      padding: 8px 10px;
+      background: var(--paper);
+      border: 1px solid var(--accent);
+      color: var(--ink);
+      font-size: 13px;
+      text-decoration: none;
+      transform: translateY(-200%);
+    }
+
+    .skip:focus {
+      transform: translateY(0);
+    }
+
+    .masthead {
+      max-width: var(--measure);
+      margin: 0 auto;
+      padding: 20px var(--pad) 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 24px;
+      border-bottom: 1px solid var(--ink);
+    }
+
+    .masthead-name {
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      text-decoration: none;
+      line-height: 1.3;
+    }
+
+    .masthead-name:hover {
+      color: var(--ink);
+      text-decoration: underline;
+    }
+
+    .masthead-meta {
+      margin: 0;
+      font-size: 12px;
+      line-height: 1.45;
+      color: var(--muted);
+      text-align: right;
+    }
+
+    .hero {
+      max-width: var(--measure);
+      margin: 0 auto;
+      padding: clamp(44px, 6.5vw, 88px) var(--pad) clamp(64px, 8vw, 112px);
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      column-gap: clamp(36px, 6vw, 96px);
+      align-items: start;
+    }
+
+    .hero-left {
+      display: flex;
+      flex-direction: column;
+      gap: clamp(30px, 4vw, 46px);
+      min-width: 0;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(2.8rem, 5.6vw, 6.1rem);
+      font-weight: 600;
+      font-stretch: 92%;
+      line-height: 0.9;
+      letter-spacing: -0.045em;
+    }
+
+    .lede {
+      margin: 26px 0 0;
+      max-width: 46ch;
+      font-size: clamp(1rem, 1.15vw, 1.125rem);
+      line-height: 1.55;
+    }
+
+    .availability {
+      margin: 20px 0 0;
+      max-width: 46ch;
+      font-size: 12px;
+      line-height: 1.5;
+      color: var(--muted);
+    }
+
+    .portrait {
+      margin: 0;
+      justify-self: end;
+      align-self: start;
+    }
+
+    .hint {
+      margin: 0 0 7px;
+      font-size: 10px;
+      line-height: 1;
+      color: var(--muted);
+      text-align: right;
+      letter-spacing: 0.01em;
+    }
+
+    .stage {
+      position: relative;
+      height: clamp(540px, 72vh, 700px);
+    }
+
+    .photo {
+      position: relative;
+      height: calc(100% - 30px);
+      aspect-ratio: 493 / 1360;
+      margin: 0 auto;
+    }
+
+    .photo picture {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .photo img {
+      position: relative;
+      z-index: 1;
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .contact-shadow {
+      position: absolute;
+      z-index: 0;
+      left: 13%;
+      right: 13%;
+      bottom: -4px;
+      height: 12px;
+      background: rgba(22, 24, 29, 0.2);
+      border-radius: 50%;
+      filter: blur(6px);
+      pointer-events: none;
+    }
+
+    .det {
+      position: absolute;
+      z-index: 3;
+      margin: 0;
+      padding: 0;
+      background: transparent;
+      border: 1px solid var(--accent-line);
+      border-radius: 0;
+      appearance: none;
+      cursor: pointer;
+      transition: border-color 140ms ease;
+    }
+
+    .det--body {
+      inset: 0;
+      z-index: 2;
+      border-style: dashed;
+      border-color: rgba(194, 45, 32, 0.42);
+    }
+
+    .det:hover,
+    .det:focus-visible,
+    .det.is-active {
+      border-color: var(--accent);
+      border-width: 2px;
+    }
+
+    .det--head {
+      left: 32.5%;
+      top: 0.5%;
+      width: 35.5%;
+      height: 13.2%;
+    }
+
+    .det--emblem {
+      left: 61.5%;
+      top: 24.6%;
+      width: 17.5%;
+      height: 7%;
+    }
+
+    .det--hands {
+      left: 12.5%;
+      top: 36.2%;
+      width: 19.5%;
+      height: 10.8%;
+    }
+
+    .det--hands-right {
+      left: 68%;
+      top: 36.2%;
+      width: 19.5%;
+      height: 10.8%;
+    }
+
+    .box-label {
+      position: absolute;
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      padding: 4px 5px 3px;
+      background: var(--paper);
+      border: 1px solid var(--accent-line);
+      color: var(--ink);
+      font-size: 10px;
+      line-height: 1;
+      font-weight: 500;
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .box-label .score {
+      color: var(--accent);
+      font-size: 9px;
+    }
+
+    .det:hover .box-label,
+    .det:focus-visible .box-label,
+    .det.is-active .box-label {
+      border-color: var(--accent);
+    }
+
+    .det--head .box-label {
+      left: calc(100% + 5px);
+      top: -1px;
+    }
+
+    .det--emblem .box-label {
+      right: calc(100% + 5px);
+      top: -1px;
+    }
+
+    .det--hands .box-label {
+      left: -1px;
+      top: calc(100% + 5px);
+    }
+
+    .det--hands-right .box-label {
+      display: none;
+    }
+
+    .det--body .box-label {
+      left: -1px;
+      top: calc(100% + 7px);
+    }
+
+    .readout {
+      max-width: 560px;
+      padding-top: 13px;
+      border-top: 1px solid var(--ink);
+    }
+
+    .readout-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 16px;
+    }
+
+    .readout-role {
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+
+    .readout-score {
+      font-size: 11px;
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .readout ul {
+      list-style: none;
+      margin: 10px 0 0;
+      padding: 0;
+      display: grid;
+      gap: 9px;
+    }
+
+    .readout li {
+      font-size: 13px;
+      line-height: 1.5;
+      color: var(--muted);
+    }
+
+    .readout li strong {
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    .evidence {
+      max-width: var(--measure);
+      margin: 0 auto;
+      padding: clamp(56px, 7vw, 96px) var(--pad);
+      border-top: 1px solid var(--ink);
+    }
+
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 28px;
+      margin-bottom: clamp(32px, 4vw, 52px);
+    }
+
+    h2 {
+      margin: 0;
+      font-size: clamp(1.5rem, 2.2vw, 2rem);
+      font-weight: 600;
+      font-stretch: 94%;
+      letter-spacing: -0.03em;
+      line-height: 1;
+    }
+
+    .section-note {
+      margin: 0;
+      max-width: 34ch;
+      font-size: 12px;
+      line-height: 1.45;
+      color: var(--muted);
+      text-align: right;
+    }
+
+    .evidence-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      column-gap: clamp(40px, 6vw, 88px);
+      row-gap: clamp(36px, 5vw, 64px);
+    }
+
+    .role h3 {
+      margin: 0 0 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--ink);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      line-height: 1;
+    }
+
+    .role ul {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .role li {
+      padding: 12px 0;
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .role li:first-child {
+      padding-top: 0;
+    }
+
+    .item-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 16px;
+    }
+
+    .item-title {
+      font-size: 13px;
+      font-weight: 600;
+      line-height: 1.4;
+    }
+
+    .item-result {
+      flex: none;
+      font-size: 11px;
+      color: var(--accent);
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .item-detail {
+      margin: 3px 0 0;
+      font-size: 13px;
+      line-height: 1.5;
+      color: var(--muted);
+    }
+
+    .contact {
+      max-width: var(--measure);
+      margin: 0 auto;
+      padding: clamp(56px, 7vw, 96px) var(--pad) clamp(48px, 6vw, 80px);
+      border-top: 1px solid var(--ink);
+    }
+
+    .contact h2 {
+      margin-bottom: clamp(28px, 4vw, 44px);
+    }
+
+    .contact-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: start;
+      gap: clamp(28px, 6vw, 80px);
+    }
+
+    .email {
+      display: inline-block;
+      font-size: clamp(1.5rem, 3.2vw, 2.4rem);
+      font-weight: 500;
+      font-stretch: 94%;
+      letter-spacing: -0.035em;
+      line-height: 1.1;
+      text-underline-offset: 6px;
+      text-decoration-thickness: 1px;
+      overflow-wrap: anywhere;
+    }
+
+    .links {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 7px;
+      font-size: 14px;
+      line-height: 1.4;
+      text-align: right;
+    }
+
+    .links .place {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .footer {
+      max-width: var(--measure);
+      margin: 0 auto;
+      padding: 16px var(--pad) 24px;
+      border-top: 1px solid var(--rule);
+      display: flex;
+      justify-content: space-between;
+      gap: 24px;
+      font-size: 11px;
+      line-height: 1.4;
+      color: var(--muted);
+    }
+
+    .footer p {
+      margin: 0;
+    }
+
+    @media (min-width: 800px) {
+      .hero-left {
+        align-self: stretch;
+        justify-content: space-between;
+      }
+    }
+
+    @media (min-width: 900px) {
+      .readout {
+        min-height: 176px;
+      }
+    }
+
+    @media (max-width: 799px) {
+      .hero {
+        grid-template-columns: minmax(0, 1fr);
+        row-gap: 34px;
+      }
+
+      .hero-left {
+        display: contents;
+      }
+
+      .hero-copy {
+        order: 1;
+      }
+
+      .portrait {
+        order: 2;
+        justify-self: center;
+      }
+
+      .readout {
+        order: 3;
+      }
+
+      .hint {
+        text-align: center;
+      }
+
+      .stage {
+        height: clamp(520px, 72vh, 620px);
+      }
+
+      .readout {
+        max-width: none;
+      }
+
+      .evidence-grid {
+        grid-template-columns: 1fr;
+        row-gap: 40px;
+      }
+
+      .section-head {
+        display: block;
+      }
+
+      .section-note {
+        margin-top: 10px;
+        max-width: 44ch;
+        text-align: left;
+      }
+
+      .contact-grid {
+        grid-template-columns: 1fr;
+        gap: 28px;
+      }
+
+      .links {
+        text-align: left;
+      }
+    }
+
+    @media (max-width: 430px) {
+      .masthead {
+        padding-top: 16px;
+      }
+
+      .masthead-meta {
+        font-size: 11px;
+      }
+
+      .box-label {
+        gap: 5px;
+        padding: 4px 4px 3px;
+      }
+
+      .footer {
+        display: block;
+      }
+
+      .footer p + p {
+        margin-top: 4px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        transition-duration: 0.01ms !important;
+        animation: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#main">skip to content</a>
+
+  <header class="masthead">
+    <a class="masthead-name" href="#main">danish hafid wibisono</a>
+    <p class="masthead-meta">south tangerang, indonesia<br> ai student, ipb university</p>
+  </header>
+
+  <main id="main">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-left">
+        <div class="hero-copy">
+          <h1 id="hero-title">the model is<br> the easy part.</h1>
+          <p class="lede">I'm Danish. I work across AI engineering, data science, and security. I build the data, backend, and guardrails that make a model hold up outside a notebook.</p>
+          <p class="availability">Open to internships and junior roles in AI engineering, machine learning, and cybersecurity.</p>
+        </div>
+
+        <div class="readout" id="readout" aria-live="polite" aria-atomic="true">
+          <div class="readout-head">
+            <span class="readout-role" id="readout-role">ai engineer</span>
+            <span class="readout-score" id="readout-score">0.94</span>
+          </div>
+          <ul id="readout-list">
+            <li><strong>Beeonic Mini Case 2026.</strong> 3rd place. Breast-ultrasound triage at 0.872 accuracy and 0.807 precision/recall.</li>
+            <li><strong>EcoSmart Feeder.</strong> Four layers, from ESP32 firmware to a Fastify backend and an Expo app.</li>
+            <li><strong>Celengan.</strong> Agentic finance assistant with a deterministic policy engine and 44 pytest cases.</li>
+          </ul>
+        </div>
+      </div>
+
+      <figure class="portrait">
+        <p class="hint">hover, tap, or tab a box</p>
+        <div class="stage">
+          <div class="photo">
+            <div class="contact-shadow" aria-hidden="true"></div>
+            <picture>
+              <source type="image/webp" srcset="assets/danish-1x.webp 1x, assets/danish-2x.webp 2x">
+              <img src="assets/danish-2x.png" width="493" height="1360" alt="Danish Hafid Wibisono standing in a navy blazer and dark trousers, cut out from the background.">
+            </picture>
+
+            <button class="det det--head is-active" type="button" data-role="ai engineer" aria-controls="readout" aria-label="Show evidence for AI engineer, confidence 0.94">
+              <span class="box-label">ai engineer <span class="score">0.94</span></span>
+            </button>
+
+            <button class="det det--emblem" type="button" data-role="data scientist" aria-controls="readout" aria-label="Show evidence for data scientist, confidence 0.91">
+              <span class="box-label">data scientist <span class="score">0.91</span></span>
+            </button>
+
+            <button class="det det--hands" type="button" data-role="ai/ml" aria-controls="readout" aria-label="Show evidence for AI and machine learning, confidence 0.88">
+              <span class="box-label">ai/ml <span class="score">0.88</span></span>
+            </button>
+
+            <button class="det det--hands-right" type="button" tabindex="-1" aria-hidden="true" data-role="ai/ml" aria-controls="readout" aria-label="Show evidence for AI and machine learning, confidence 0.88">
+              <span class="box-label">ai/ml <span class="score">0.88</span></span>
+            </button>
+
+            <button class="det det--body" type="button" data-role="cyber security" aria-controls="readout" aria-label="Show evidence for cyber security, confidence 0.77">
+              <span class="box-label">cyber security <span class="score">0.77</span></span>
+            </button>
+          </div>
+        </div>
+      </figure>
+    </section>
+
+    <section class="evidence" aria-labelledby="evidence-title">
+      <div class="section-head">
+        <h2 id="evidence-title">evidence</h2>
+        <p class="section-note">competition results and systems that ran.</p>
+      </div>
+
+      <div class="evidence-grid">
+        <article class="role">
+          <h3>ai engineer</h3>
+          <ul>
+            <li>
+              <div class="item-top"><span class="item-title">Beeonic Mini Case 2026</span><span class="item-result">3rd place</span></div>
+              <p class="item-detail">Breast-ultrasound triage. 0.872 accuracy, 0.807 precision and recall on the held-out set.</p>
+            </li>
+            <li>
+              <div class="item-top"><span class="item-title">EcoSmart Feeder</span><span class="item-result">4 layers</span></div>
+              <p class="item-detail">ESP32 firmware, Fastify backend, React Native app, and an ML recommendation service.</p>
+            </li>
+            <li>
+              <div class="item-top"><span class="item-title">Celengan</span><span class="item-result">44 tests</span></div>
+              <p class="item-detail">Shenzhen FinTech 2026 entry. The deterministic engine, not the language model, moves money.</p>
+            </li>
+          </ul>
+        </article>
+
+        <article class="role">
+          <h3>data scientist</h3>
+          <ul>
+            <li>
+              <div class="item-top"><span class="item-title">IT Today 2026</span><span class="item-result">8 / 43</span></div>
+              <p class="item-detail">Recommender systems scored on NDCG@5 from chat histories and self-assessment.</p>
+            </li>
+            <li>
+              <div class="item-top"><span class="item-title">Football Predictive Analysis</span><span class="item-result">RPS 0.211</span></div>
+              <p class="item-detail">Ten seasons of Premier League data, a leakage-safe pipeline, and the baseline beside the model.</p>
+            </li>
+            <li>
+              <div class="item-top"><span class="item-title">ARTESION Finance Dashboard</span><span class="item-result">7 products</span></div>
+              <p class="item-detail">Live internal dashboard for a fund division, with Supabase Auth, row-level security, and realtime sync.</p>
+            </li>
+          </ul>
+        </article>
+
+        <article class="role">
+          <h3>ai/ml</h3>
+          <ul>
+            <li>
+              <div class="item-top"><span class="item-title">Wikipedia Next-Click</span><span class="item-result">LambdaRank</span></div>
+              <p class="item-detail">LightGBM model ranking the next page a reader opens, from graph distance and click popularity.</p>
+            </li>
+            <li>
+              <div class="item-top"><span class="item-title">Kaggle Datathon 2026</span><span class="item-result">0.59583</span></div>
+              <p class="item-detail">Four-class student-performance prediction with Team Bismillah Marmer Sebungkus.</p>
+            </li>
+          </ul>
+        </article>
+
+        <article class="role">
+          <h3>cyber security</h3>
+          <ul>
+            <li>
+              <div class="item-top"><span class="item-title">COMPFEST CTF 2026</span><span class="item-result">solved</span></div>
+              <p class="item-detail">CBC IV malleability, Solidity underflow, ret2win with stack alignment, and spectrogram plus base64 forensics.</p>
+            </li>
+            <li>
+              <div class="item-top"><span class="item-title">Log Integrity Monitor</span><span class="item-result">SHA-256</span></div>
+              <p class="item-detail">Hashes log files and flags any modification against a trusted reference.</p>
+            </li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <section class="contact" aria-labelledby="contact-title">
+      <h2 id="contact-title">contact</h2>
+      <div class="contact-grid">
+        <div>
+          <a class="email" href="mailto:danish.hafid@gmail.com">danish.hafid@gmail.com</a>
+        </div>
+        <ul class="links">
+          <li><a href="https://github.com/DanishXD">github.com/DanishXD</a></li>
+          <li><a href="https://linkedin.com/in/danishafid">linkedin.com/in/danishafid</a></li>
+          <li class="place">south tangerang, indonesia</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>danish hafid wibisono</p>
+    <p>2026</p>
+  </footer>
+
+  <script>
+    const roles = {
+      "ai engineer": {
+        score: "0.94",
+        items: [
+          ["Beeonic Mini Case 2026", "3rd place. Breast-ultrasound triage at 0.872 accuracy and 0.807 precision/recall."],
+          ["EcoSmart Feeder", "Four layers, from ESP32 firmware to a Fastify backend and an Expo app."],
+          ["Celengan", "Agentic finance assistant with a deterministic policy engine and 44 pytest cases."]
+        ]
+      },
+      "data scientist": {
+        score: "0.91",
+        items: [
+          ["IT Today 2026", "8th of 43 teams on NDCG@5, predicting the next learning module."],
+          ["Football Predictive Analysis", "Ten seasons, about 3,800 matches, best out-of-sample RPS 0.211."],
+          ["ARTESION Finance Dashboard", "Seven products reconciled in one live dashboard with Supabase row-level security."]
+        ]
+      },
+      "ai/ml": {
+        score: "0.88",
+        items: [
+          ["Wikipedia Next-Click", "LightGBM LambdaRank over graph distance, click popularity, and title similarity."],
+          ["Kaggle Datathon 2026", "Four-class student-performance prediction, best leaderboard score 0.59583."]
+        ]
+      },
+      "cyber security": {
+        score: "0.77",
+        items: [
+          ["COMPFEST CTF 2026", "CBC IV malleability, Solidity underflow, ret2win, and spectrogram plus base64 forensics."],
+          ["Log Integrity Monitor", "SHA-256 tamper detection for log files, built as a command-line tool."]
+        ]
+      }
+    };
+
+    const readoutRole = document.getElementById("readout-role");
+    const readoutScore = document.getElementById("readout-score");
+    const readoutList = document.getElementById("readout-list");
+    const boxes = Array.from(document.querySelectorAll(".det"));
+
+    function render(role) {
+      const data = roles[role];
+      if (!data) return;
+
+      readoutRole.textContent = role;
+      readoutScore.textContent = data.score;
+      readoutList.replaceChildren(
+        ...data.items.map(([title, detail]) => {
+          const item = document.createElement("li");
+          const strong = document.createElement("strong");
+          strong.textContent = title + ".";
+          item.append(strong, document.createTextNode(" " + detail));
+          return item;
+        })
+      );
+
+      boxes.forEach((box) => {
+        box.classList.toggle("is-active", box.dataset.role === role);
+      });
+    }
+
+    boxes.forEach((box) => {
+      const role = box.dataset.role;
+      box.addEventListener("mouseenter", () => render(role));
+      box.addEventListener("focus", () => render(role));
+      box.addEventListener("click", () => render(role));
+    });
+  </script>
+</body>
+</html>
