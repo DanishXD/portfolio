@@ -177,13 +177,20 @@ Taken, second layer, the moments and the touch:
   one rAF-throttled passive listener.
 - Each role heading rule draws left to right in 600 ms. A hovered ledger row
   grows a 2 px accent rule at its left edge in 220 ms.
-- The readout block fades 3 px up over 220 ms when the active role changes.
-- The email widens its tracking by 0.015 em on hover over 320 ms.
+- The readout block fades 3 px up over 220 ms when the active role changes, and
+  its head flips from `rotateX(-45deg)` to flat in the same 220 ms.
+- The readout tilts toward the pointer, at most 5° yaw and 4° pitch under a
+  700 px perspective, and eases back in 160 ms.
+- Detection labels shift against the photo tilt, up to about 7 px, so they read
+  as floating above the plane rather than painted on it.
+- The email widens its tracking by 0.015 em and follows the pointer by up to
+  8 px horizontally and 4 px vertically, easing back in 320 ms.
 
 Dropped, with the reason: Lenis scroll smoothing (native scroll keeps keyboard
 and trackpad behaviour, and the orbit already consumes the scroll delta), the
-custom cursor (the detection boxes are the cursor language), and the loader and
-marquee (no content needs them).
+custom cursor (the detection boxes are the cursor language), the loader and
+marquee (no content needs them), and shader backgrounds (the page is flat paper,
+and a shader would be the loudest thing on it).
 
 Progressive enhancement: hidden starting states exist only after the inline
 script adds `.js` to the root element. Without JavaScript the page renders
@@ -194,8 +201,10 @@ smooth anchor scrolling is off.
 Measured with Playwright at 1440, 820 and 390: no console errors, no horizontal
 overflow, 60 fps average with the orbit running, boxes still clickable, tab order
 unchanged, reduced motion static, no-JS complete. Word delays measured 60, 110,
-160, 210, 260 and 310 ms. Press, rule draw and hover rule read back as
-`scaleX(1)` and `scaleY(1)` after their transitions.
+160, 210, 260 and 310 ms. The readout tilt read 1.75° yaw and 1.2° pitch at the
+tested pointer position, the detection label shifted 5.68 px against a 3.16°
+photo tilt, and the email magnet moved 2.19 px. Press, rule draw and hover rule
+read back as `scaleX(1)` and `scaleY(1)` after their transitions.
 
 ## Brand notes
 

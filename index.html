@@ -748,12 +748,29 @@
       --det-delay: 700ms;
     }
 
+    .readout-tilt {
+      transform: perspective(700px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+      transform-origin: center;
+      transition: transform 160ms ease-out;
+    }
+
+    .readout-head {
+      transform-origin: top center;
+    }
+
     .box-label {
+      transform: translate3d(var(--shift-x, 0px), var(--shift-y, 0px), 0) scale(var(--press, 1));
       transition: transform 150ms var(--ease-out);
     }
 
-    .det:active .box-label {
-      transform: scale(0.96);
+    .det:active {
+      --press: 0.96;
+    }
+
+    .email-magnet {
+      display: inline-block;
+      transform: translate3d(var(--mx, 0px), var(--my, 0px), 0);
+      transition: transform 320ms var(--ease-out);
     }
 
     .role h3 {
@@ -958,15 +975,17 @@
         </div>
 
         <div class="readout reveal" id="readout" aria-live="polite" aria-atomic="true">
-          <div class="readout-head">
-            <span class="readout-role" id="readout-role">ai engineer</span>
-            <span class="readout-score" id="readout-score">0.94</span>
+          <div class="readout-tilt" id="readout-tilt">
+            <div class="readout-head">
+              <span class="readout-role" id="readout-role">ai engineer</span>
+              <span class="readout-score" id="readout-score">0.94</span>
+            </div>
+            <ul id="readout-list">
+              <li><strong>Beeonic Mini Case 2026.</strong> 3rd place. Breast-ultrasound triage at 0.872 accuracy and 0.807 precision/recall.</li>
+              <li><strong>EcoSmart Feeder.</strong> Four layers, from ESP32 firmware to a Fastify backend and an Expo app.</li>
+              <li><strong>Celengan.</strong> Agentic finance assistant with a deterministic policy engine and 44 pytest cases.</li>
+            </ul>
           </div>
-          <ul id="readout-list">
-            <li><strong>Beeonic Mini Case 2026.</strong> 3rd place. Breast-ultrasound triage at 0.872 accuracy and 0.807 precision/recall.</li>
-            <li><strong>EcoSmart Feeder.</strong> Four layers, from ESP32 firmware to a Fastify backend and an Expo app.</li>
-            <li><strong>Celengan.</strong> Agentic finance assistant with a deterministic policy engine and 44 pytest cases.</li>
-          </ul>
         </div>
       </div>
 
@@ -1083,7 +1102,7 @@
       <h2 id="contact-title"><span class="mask"><span>contact</span></span></h2>
       <div class="contact-grid">
         <div>
-          <a class="email reveal" href="mailto:danish.hafid@gmail.com">danish.hafid@gmail.com</a>
+          <a class="email reveal" href="mailto:danish.hafid@gmail.com"><span class="email-magnet">danish.hafid@gmail.com</span></a>
         </div>
         <ul class="links reveal">
           <li><a href="https://github.com/DanishXD">github.com/DanishXD</a></li>
@@ -1135,6 +1154,7 @@
     };
 
     const readout = document.getElementById("readout");
+    const readoutHead = document.querySelector(".readout-head");
     const readoutRole = document.getElementById("readout-role");
     const readoutScore = document.getElementById("readout-score");
     const readoutList = document.getElementById("readout-list");
@@ -1156,10 +1176,17 @@
         })
       );
 
-      if (readout.animate && readout.classList.contains("is-in") && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-        readout.animate(
+      if (readoutList.animate && readout.classList.contains("is-in") && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        readoutList.animate(
           [
-            { opacity: 0.45, transform: "translateY(3px)" },
+            { opacity: 0.35, transform: "translateY(3px)" },
+            { opacity: 1, transform: "none" }
+          ],
+          { duration: 220, easing: "cubic-bezier(0.16, 1, 0.3, 1)" }
+        );
+        readoutHead.animate(
+          [
+            { opacity: 0.3, transform: "rotateX(-45deg)" },
             { opacity: 1, transform: "none" }
           ],
           { duration: 220, easing: "cubic-bezier(0.16, 1, 0.3, 1)" }
@@ -1238,6 +1265,47 @@
       window.addEventListener("scroll", queue, { passive: true });
       if (reduced.addEventListener) reduced.addEventListener("change", queue);
       update();
+    })();
+
+    // Pointer depth on the readout and the email. Fine pointers only.
+    (() => {
+      const tilt = document.getElementById("readout-tilt");
+      const panel = document.getElementById("readout");
+      const email = document.querySelector(".email");
+      const magnet = document.querySelector(".email-magnet");
+      if (!tilt || !panel || !email || !magnet) return;
+
+      const fine = window.matchMedia("(hover: hover) and (pointer: fine)");
+      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+      if (!fine.matches) return;
+
+      panel.addEventListener("pointermove", (e) => {
+        if (reduced.matches) return;
+        const box = panel.getBoundingClientRect();
+        const px = (e.clientX - box.left) / box.width - 0.5;
+        const py = (e.clientY - box.top) / box.height - 0.5;
+        tilt.style.setProperty("--ry", (px * 5).toFixed(2) + "deg");
+        tilt.style.setProperty("--rx", (-py * 4).toFixed(2) + "deg");
+      });
+
+      panel.addEventListener("pointerleave", () => {
+        tilt.style.setProperty("--ry", "0deg");
+        tilt.style.setProperty("--rx", "0deg");
+      });
+
+      email.addEventListener("pointermove", (e) => {
+        if (reduced.matches) return;
+        const box = email.getBoundingClientRect();
+        const dx = (e.clientX - (box.left + box.width / 2)) / box.width;
+        const dy = (e.clientY - (box.top + box.height / 2)) / box.height;
+        magnet.style.setProperty("--mx", (dx * 8).toFixed(2) + "px");
+        magnet.style.setProperty("--my", (dy * 4).toFixed(2) + "px");
+      });
+
+      email.addEventListener("pointerleave", () => {
+        magnet.style.setProperty("--mx", "0px");
+        magnet.style.setProperty("--my", "0px");
+      });
     })();
 
     // Orbit rig
@@ -1383,6 +1451,8 @@
           state.photoRy = ry;
           photo.style.setProperty("--tilt-rx", rx.toFixed(2) + "deg");
           photo.style.setProperty("--tilt-ry", ry.toFixed(2) + "deg");
+          photo.style.setProperty("--shift-x", (ry * 1.8).toFixed(2) + "px");
+          photo.style.setProperty("--shift-y", (-rx * 1.8).toFixed(2) + "px");
         }
       }
 
